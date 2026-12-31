@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>UPSC Prelims 2027 Test Series</title>
+<style>
+:root{color-scheme:light dark;--line:#8884;--blue:#5fccef}
+body{font:16px/1.5 system-ui,"Noto Sans Devanagari",sans-serif;max-width:760px;margin:auto;padding:20px 16px}
+h1{font-size:1.6rem;line-height:1.3}
+nav{display:flex;gap:8px;overflow-x:auto;padding:8px 0}
+button{font:inherit;padding:8px 14px;border:1px solid var(--line);border-radius:6px;white-space:nowrap;cursor:pointer}
+button.on{background:var(--blue);color:#06303d}
+article{display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;align-items:center;border:1px solid var(--line);border-radius:8px;padding:16px;margin:12px 0}
+article a{background:var(--blue);color:#06303d;padding:9px 22px;border-radius:6px;text-decoration:none;font-weight:600}
+small{display:block;opacity:.7}
+</style>
+</head>
+<body>
+<h1>UPSC Civil Services Exam (Prelims) 2027 Mock Test Series</h1>
+<nav id="tabs"></nav>
+<p id="state">Loading tests…</p>
+<div id="list"></div>
+<script>
+const owner=location.hostname.split('.')[0],repo=location.pathname.split('/')[1];
+const now=new Date(),today=new Date(now-now.getTimezoneOffset()*60000).toISOString().slice(0,10);
+let tests=[],tab='All';
+const el=(t,text)=>{const e=document.createElement(t);if(text)e.textContent=text;return e};
+function render(){
+  document.getElementById('tabs').replaceChildren(...['All',...new Set(tests.map(t=>t.sub))].map(s=>{
+    const b=el('button',s);b.className=s==tab?'on':'';b.onclick=()=>{tab=s;render()};return b}));
+  document.getElementById('list').replaceChildren(...tests.filter(t=>tab=='All'||t.sub==tab).map(t=>{
+    const card=el('article'),info=el('div');
+    info.append(el('strong',t.name),el('small',t.sub));card.append(info);
+    if(t.date>today)card.append(el('small','Opens on '+t.date));
+    else{const a=el('a','अभी शुरू करें');a.href='tests/'+encodeURIComponent(t.file);card.append(a)}
+    return card;
+  }));
+}
+fetch(`https://api.github.com/repos/${owner}/${repo}/contents/tests`)
+  .then(r=>{if(!r.ok)throw 0;return r.json()})
+  .then(files=>{
+    tests=files.filter(f=>/\.html?$/i.test(f.name)).map(f=>{
+      const p=f.name.replace(/\.html?$/i,'').split('__');
+      return{file:f.name,sub:p[1]?p[0]:'General',name:p[1]||p[0],date:p[2]||''};
+    });
+    document.getElementById('state').textContent=tests.length?'':'No tests uploaded yet.';
+    render();
+  })
+  .catch(()=>document.getElementById('state').textContent='Could not load the test list. Please try again later.');
+</script>
+</body>
+</html>
